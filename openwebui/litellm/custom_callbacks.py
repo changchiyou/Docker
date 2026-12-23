@@ -389,9 +389,12 @@ class MyCustomHandler(CustomLogger): # https://docs.litellm.ai/docs/observabilit
             "moderation",
             "audio_transcription",
         ]):
-        tags_set = set(data["metadata"].get("tags", []))
-        tags_set.add(data["proxy_server_request"]["headers"]["host"])
-        data["metadata"]["tags"] = list(tags_set)
+        metadata = data.setdefault("metadata", {})
+        tags_set = set(metadata.get("tags", []))
+        host = data.get("proxy_server_request", {}).get("headers", {}).get("host")
+        if host:
+            tags_set.add(host)
+        metadata["tags"] = list(tags_set)
 
         # Deduplicate tool_result blocks to prevent API 400 errors
         if "messages" in data:
